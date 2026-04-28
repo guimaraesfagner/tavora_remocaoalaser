@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Remoção Laser Távora · Tecnologia e Segurança</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;400;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --white: #fafafa;
+      --off-white: #f3f0ed;
+      --light: #e8e4df;
+      --mid: #5f7f9c;
+      --dark: #1a3a5c;
+      --darker: #0f2a44;
+      --accent: #FCAF45;
+      --accent-light: #fdcb7c;
+      --accent-pale: rgba(252, 175, 69, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--white);
+      color: var(--dark);
+      font-family: 'DM Serif Display', serif;
+      overflow-x: hidden;
+    }
+
+    /* ========== NAVBAR HAMBURGUER ========== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(250, 250, 250, 0.96);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--light);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.8rem, 4vw, 0.9rem);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--dark);
+      z-index: 1001;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      transition: 0.3s;
+    }
+
+    .nav-menu li a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dark);
+      text-decoration: none;
+      opacity: 0.7;
+      transition: 0.3s;
+    }
+
+    .nav-menu li a:hover {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    .hamburger {
+      display: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 1001;
+    }
+
+    .bar {
+      display: block;
+      width: 25px;
+      height: 3px;
+      margin: 5px auto;
+      background-color: var(--dark);
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .hamburger {
+        display: block;
+      }
+      .nav-menu {
+        position: fixed;
+        left: -100%;
+        top: 70px;
+        gap: 0;
+        flex-direction: column;
+        background-color: rgba(250, 250, 250, 0.98);
+        backdrop-filter: blur(12px);
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        padding: 2rem 0;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      }
+      .nav-menu.active {
+        left: 0;
+      }
+      .nav-menu li {
+        margin: 1.2rem 0;
+      }
+      .nav-menu li a {
+        font-size: 0.9rem;
+      }
+      .hamburger.active .bar:nth-child(2) {
+        opacity: 0;
+      }
+      .hamburger.active .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+      }
+      .hamburger.active .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+      }
+    }
+
+    /* ========== HERO COM PARALLAX ========== */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 70px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      background: var(--off-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 2rem 3rem 3rem;
+      z-index: 2;
+      position: relative;
+    }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .parallax-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 120%;
+      object-fit: cover;
+      object-position: center;
+      will-change: transform;
+      transition: transform 0.05s linear;
+    }
+
+    .parallax-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 42, 68, 0.5);
+      z-index: 2;
+    }
+
+    .laser-glow {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 2rem;
+      color: var(--white);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .laser-glow .badge {
+      display: inline-block;
+      background: rgba(252, 175, 69, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    .laser-icon {
+      font-size: 4rem;
+      display: inline-block;
+      animation: spin 4s linear infinite;
+      filter: drop-shadow(0 0 8px var(--accent));
+      margin-bottom: 0.5rem;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-title {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 200;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.15;
+    }
+
+    .hero-title span {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--accent);
+      display: block;
+    }
+
+    .btn-primary, .btn-outline {
+      display: inline-block;
+      padding: 0.8rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--dark);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--mid);
+      color: var(--dark);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        margin-top: 60px;
+      }
+      .hero-left {
+        padding: 2rem;
+        text-align: center;
+      }
+      .hero-left .hero-badge {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-left .hero-subtitle {
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 90%;
+      }
+      .hero-cta {
+        justify-content: center;
+      }
+      .hero-right {
+        min-height: 60vh;
+        order: 2;
+      }
+      .hero-left {
+        order: 1;
+      }
+      .parallax-img {
+        height: 100%;
+      }
+    }
+
+    /* ========== SEÇÃO TECNOLOGIA ========== */
+    .tech-section {
+      padding: 4rem 2rem;
+      background: var(--white);
+      text-align: center;
+    }
+
+    .tech-badge {
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      font-size: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .tech-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 300;
+      max-width: 800px;
+      margin: 0 auto 1rem;
+    }
+
+    .tech-highlight {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    .tech-card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--off-white);
+      border-radius: 30px;
+      padding: 2rem;
+      box-shadow: 0 20px 35px -15px rgba(0,0,0,0.1);
+    }
+
+    .tech-card img {
+      max-width: 80%;
+      height: auto;
+      margin-bottom: 1rem;
+    }
+
+    .tech-card h3 {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 400;
+      font-size: 1.5rem;
+    }
+
+    /* ========== PROCEDIMENTO AO VIVO ========== */
+    .procedure-section {
+      background: var(--off-white);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .procedure-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .procedure-card {
+      width: 320px;
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+
+    .procedure-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .procedure-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .procedure-caption {
+      padding: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--mid);
+    }
+
+    /* ========== RESULTADOS ========== */
+    .results-section {
+      background: var(--white);
+      padding: 4rem 2rem;
+    }
+
+    .section-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .section-title em {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .results-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .result-card {
+      width: 480px;
+      background: var(--off-white);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+
+    .result-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .result-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .result-content {
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .result-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--mid);
+    }
+
+    .result-text strong {
+      color: var(--dark);
+    }
+
+    /* ========== SEGURANÇA ANVISA ========== */
+    .safety-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, var(--darker) 0%, #0f2a44 100%);
+      color: var(--white);
+    }
+
+    .safety-text {
+      flex: 1;
+      min-width: 260px;
+      text-align: center;
+    }
+
+    .safety-text h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin-bottom: 1rem;
+    }
+
+    .safety-text p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .check-list {
+      list-style: none;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .check-list li {
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 0.5rem;
+    }
+
+    .check-list li::before {
+      content: "✅ ";
+      color: var(--accent);
+    }
+
+    .safety-img {
+      flex: 1;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .safety-img img {
+      max-width: 300px;
+      border-radius: 20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    /* ========== COMO FUNCIONA ========== */
+    .how-section {
+      padding: 4rem 2rem;
+      text-align: center;
+      background: var(--white);
+    }
+
+    .steps-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .step-card {
+      width: 220px;
+      text-align: center;
+    }
+
+    .step-icon {
+      font-size: 3rem;
+      background: var(--accent-pale);
+      width: 90px;
+      height: 90px;
+      line-height: 90px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+    }
+
+    /* ========== CTA ========== */
+    .cta-banner {
+      background: var(--accent);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .cta-banner h3 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 1.8rem;
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+
+    .btn-white {
+      background: var(--white);
+      color: var(--accent);
+      padding: 0.8rem 2rem;
+      font-family: 'DM Mono', monospace;
+      text-decoration: none;
+      display: inline-block;
+      transition: 0.3s;
+    }
+
+    .btn-white:hover {
+      transform: scale(1.02);
+      background: var(--off-white);
+    }
+
+    /* ========== ÍCONES FLUTUANTES ========== */
+    .social-float {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 1000;
+    }
+
+    .social-icon {
+      width: 60px;
+      height: 60px;
+      background-color: var(--dark);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.3s, background-color 0.3s;
+      text-decoration: none;
+    }
+
+    .social-icon span {
+      font-size: 32px;
+      color: white;
+    }
+
+    .social-icon:hover {
+      transform: scale(1.1);
+      background-color: var(--accent);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: var(--darker);
+      padding: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+      border-top: 1px solid rgba(252, 175, 69, 0.2);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-social a {
+      color: var(--mid);
+      text-decoration: none;
+      font-size: 1.2rem;
+      transition: color 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .footer-social a:hover {
+      color: var(--accent);
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .result-card, .procedure-card {
+        width: 100%;
+        max-width: 350px;
+      }
+      .tech-card {
+        max-width: 90%;
+      }
+      .safety-img img {
+        max-width: 80%;
+      }
+      .social-float {
+        bottom: 20px;
+        right: 20px;
+      }
+      .social-icon {
+        width: 50px;
+        height: 50px;
+      }
+      .social-icon span {
+        font-size: 26px;
+      }
+      footer {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 0.8rem;
+      }
+      footer .footer-logo,
+      footer div,
+      footer .footer-social {
+        text-align: center;
+        justify-content: center;
+      }
+      .footer-social {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">Távora <span>Laser</span></div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+    <ul class="nav-menu" id="nav-menu">
+      <li><a href="#tecnologia">Tecnologia</a></li>
+      <li><a href="#procedimento">Procedimento</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#como-funciona">Como funciona</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--accent-pale); border-radius: 30px; padding: 0.3rem 1rem; width: fit-content; margin-bottom: 1.5rem;">
+      <span style="font-family: 'DM Mono';">⚡ Tecnologia a laser · Rio de Janeiro</span>
+    </div>
+    <h1 class="hero-title">
+      Remova sua<br>
+      <span>tatuagem.</span>
+      Com segurança e precisão.
+    </h1>
+    <p class="hero-subtitle" style="font-family: 'DM Mono'; margin: 1.5rem 0; max-width: 400px;">
+      Equipamento de última geração. Resultados comprovados.<br>
+      Avaliação gratuita.
+    </p>
+    <div class="hero-cta" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+      <a href="https://api.whatsapp.com/send/?phone=5521960213184&text=Gostaria%20de%20saber%20mais%20sobre%20a%20remo%C3%A7%C3%A3o%20a%20laser" class="btn-primary">Agendar Avaliação</a>
+      <a href="#tecnologia" class="btn-outline">Conheça a tecnologia</a>
+    </div>
+  </div>
+  <div class="hero-right" id="parallaxContainer">
+    <img src="parallax.jpg" alt="Parallax" class="parallax-img" id="parallaxImg">
+    <div class="parallax-overlay"></div>
+    <div class="laser-glow">
+      <div class="badge">LASER CROMATIC · NEO ONE</div>
+      <div class="laser-icon">⚡</div>
+      <p style="color: var(--accent); margin-top: 1rem;">Precisão · Segurança · Resultado</p>
+    </div>
+  </div>
+</section>
+
+<section id="tecnologia" class="tech-section">
+  <div class="tech-badge fade-in">EQUIPAMENTO</div>
+  <h2 class="tech-title fade-in">A melhor tecnologia com precisão e o melhor resultado</h2>
+  <div class="tech-highlight fade-in">LINHA ONE CROMATIC · NEO ONE</div>
+  <div class="tech-card fade-in">
+    <img src="onecromatic.jpeg" alt="Cromatic Neo One">
+    <h3>CROMATIC <span style="color: var(--accent);">NEO ONE</span></h3>
+    <p style="font-family: 'DM Mono'; margin-top: 0.5rem;">Tecnologia avançada para remoção completa de todas as cores</p>
+  </div>
+</section>
+
+<section id="procedimento" class="procedure-section">
+  <div class="tech-badge fade-in">PASSO A PASSO</div>
+  <h2 class="section-title fade-in">Procedimento <em>ao vivo</em></h2>
+  <p style="font-family: 'DM Mono'; max-width: 600px; margin: 0 auto 2rem; color: var(--mid);">Acompanhe o laser em ação — segurança e precisão em cada sessão.</p>
+  <div class="procedure-flex">
+    <div class="procedure-card fade-in">
+      <img src="remocao1.jpeg" alt="Remoção 1" class="procedure-img">
+      <div class="procedure-caption">Aplicação do laser · Primeira sessão</div>
+    </div>
+    <div class="procedure-card fade-in">
+      <img src="remocao2.jpeg" alt="Remoção 2" class="procedure-img">
+      <div class="procedure-caption">Tecnologia de ponta · Processo indolor</div>
+    </div>
+    <div class="procedure-card fade-in">
+      <img src="remocao3.jpeg" alt="Remoção 3" class="procedure-img">
+      <div class="procedure-caption">Resultado progressivo · Pele renovada</div>
+    </div>
+  </div>
+</section>
+
+<section id="resultados" class="results-section">
+  <h2 class="section-title fade-in">Resultados <em>reais</em></h2>
+  <div class="results-flex">
+    <div class="result-card fade-in">
+      <img src="antesedepois.jpeg" alt="Antes e depois 1" class="result-img">
+      <div class="result-content">
+        <div class="result-tag">ANTES → DEPOIS</div>
+        <div class="result-text">
+          <strong>TECNOLOGIA AVANÇADA</strong> · FAMÍLIA<br>
+          <span style="color: var(--accent);">PROCEDIMENTO SEGURO</span><br>
+          Após 5, 6 e 7 sessões
+        </div>
+      </div>
+    </div>
+    <div class="result-card fade-in">
+      <img src="antesedepois2.jpeg" alt="Antes e depois 2" class="result-img">
+      <div class="result-content">
+        <div class="result-tag">ANTES → DEPOIS</div>
+        <div class="result-text">
+          <strong>TECNOLOGIA AVANÇADA</strong> · Família<br>
+          <span style="color: var(--accent);">PROCEDIMENTO SEGURO</span><br>
+          100% regenerado
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="seguranca" class="safety-section">
+  <div class="safety-text fade-in">
+    <h2>Remoção de tatuagem <span style="color: var(--accent);">é seguro?</span></h2>
+    <p>Sim, quando realizado por profissionais qualificados e com tecnologia aprovada.</p>
+    <ul class="check-list">
+      <li>✅ Seguro e aprovado pela ANVISA</li>
+      <li>✅ Eficaz na quebra de pigmentos</li>
+      <li>✅ Resultados progressivos</li>
+      <li>✅ Pele saudável após o protocolo</li>
+    </ul>
+  </div>
+  <div class="safety-img fade-in">
+    <img src="anvisa.jpeg" alt="Certificado ANVISA">
+  </div>
+</section>
+
+<section id="como-funciona" class="how-section">
+  <h2 class="section-title fade-in">Como <em>funciona</em></h2>
+  <div class="steps-flex">
+    <div class="step-card fade-in"><div class="step-icon">📋</div><h3>Avaliação</h3><p>Análise gratuita da tatuagem</p></div>
+    <div class="step-card fade-in"><div class="step-icon">🧴</div><h3>Preparo</h3><p>Anestesia e proteção</p></div>
+    <div class="step-card fade-in"><div class="step-icon">⚡</div><h3>Laser</h3><p>Fragmentação dos pigmentos</p></div>
+    <div class="step-card fade-in"><div class="step-icon">🩹</div><h3>Cuidado</h3><p>Acompanhamento pós-sessão</p></div>
+  </div>
+</section>
+
+<div class="cta-banner" id="contato">
+  <h3>Pronto para começar sua transformação?</h3>
+  <a href="https://api.whatsapp.com/send/?phone=5521960213184&text=Gostaria%20de%20saber%20mais%20sobre%20a%20remo%C3%A7%C3%A3o%20a%20laser" class="btn-white">Agende sua avaliação gratuita →</a>
+</div>
+
+<div class="social-float">
+  <a href="https://www.instagram.com/remocaolaser.tavora/" target="_blank" class="social-icon" aria-label="Instagram">
+    <span>📸</span>
+  </a>
+  <a href="https://api.whatsapp.com/send/?phone=5521960213184&text=Gostaria%20de%20saber%20mais%20sobre%20a%20remo%C3%A7%C3%A3o%20a%20laser" target="_blank" class="social-icon" aria-label="WhatsApp">
+    <span>💬</span>
+  </a>
+</div>
+
+<footer>
+  <div class="footer-logo">Távora <span style="color: var(--accent);">Laser</span></div>
+  <div style="font-family: 'DM Mono'; font-size: 0.7rem;">Remoção a laser · Rio de Janeiro · © 2026</div>
+  <div class="footer-social">
+    <a href="https://www.instagram.com/remocaolaser.tavora/" target="_blank"><span>📸</span> Instagram</a>
+    <a href="https://api.whatsapp.com/send/?phone=5521960213184&text=Gostaria%20de%20saber%20mais%20sobre%20a%20remo%C3%A7%C3%A3o%20a%20laser" target="_blank"><span>💬</span> WhatsApp</a>
+  </div>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navMenu = document.getElementById('nav-menu');
+  const navLinks = document.querySelectorAll('.nav-menu a');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('active');
+    navMenu.classList.toggle('active');
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMenu.classList.remove('active');
+    });
+  });
+
+  const parallaxImg = document.getElementById('parallaxImg');
+  if (parallaxImg) {
+    window.addEventListener('scroll', () => {
+      const scrolled = window.pageYOffset;
+      const yPos = scrolled * 0.2;
+      parallaxImg.style.transform = `translateY(${yPos}px)`;
+    });
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
